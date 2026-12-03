@@ -1,10 +1,16 @@
 # Ring-MCP
 
-[![Tests](https://github.com/khabbazan/ring-mcp/actions/workflows/tests.yml/badge.svg)](https://github.com/khabbazan/ring-mcp/actions/workflows/tests.yml) [![Ruff](https://github.com/khabbazan/ring-mcp/actions/workflows/ruff.yml/badge.svg)](https://github.com/khabbazan/ring-mcp/actions/workflows/ruff.yml)
+[![PyPI](https://img.shields.io/pypi/v/ring-mcp)](https://pypi.org/project/ring-mcp/)
+[![Python](https://img.shields.io/pypi/pyversions/ring-mcp)](https://pypi.org/project/ring-mcp/)
+[![Tests](https://github.com/khabbazan/ring-mcp/actions/workflows/tests.yml/badge.svg)](https://github.com/khabbazan/ring-mcp/actions/workflows/tests.yml)
+[![Ruff](https://github.com/khabbazan/ring-mcp/actions/workflows/ruff.yml/badge.svg)](https://github.com/khabbazan/ring-mcp/actions/workflows/ruff.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **Give an AI agent a pair of eyes on [Ring](https://ring.ir) (رینگ), Iran's free classifieds app.**
 
-Ring-MCP is an unofficial, read-only [MCP](https://modelcontextprotocol.io) server. Your agent can search ads in any city or province, open an ad in full, compare several ads, find the cheapest or best-value ones for a budget, judge whether a price is fair, and watch a search for new ads. All prices are in Toman.
+Ring-MCP is an unofficial, read-only [MCP](https://modelcontextprotocol.io) server. Your agent can search ads in any city or province, open an ad in full, compare several ads, find the cheapest or best-value ones for a budget, judge whether a price is fair, and watch a search for new ads. All prices are in Toman. It works in Claude, Cursor, Copilot and any other MCP client.
+
+<!-- mcp-name: io.github.khabbazan/ring-mcp -->
 
 Ring's public API is small: it lists ads newest first and nothing else. No price sort, no result count, no similar-ads call, no single-ad endpoint. Everything that makes Ring-MCP useful beyond a plain listing (ranking, deal scoring, market statistics, appraisal, watches) is computed here, on the ads fetched during the call.
 
@@ -177,8 +183,10 @@ uv run pytest -m integration -q   # real ring.ir
 
 `.github/workflows/publish.yml` publishes with PyPI Trusted Publishing (no token). One-time setup: add a publisher for project `ring-mcp`, workflow `publish.yml`, environment `pypi` on pypi.org, and create the `pypi` environment in the GitHub repo settings. Then:
 
-1. Bump `version` in `pyproject.toml` and merge.
+1. Bump `version` in `pyproject.toml` and the two `version` fields in `server.json` (the workflow checks they match the tag), then merge.
 2. Create a GitHub Release with tag `v<version>` (must match). The workflow runs tests, builds, checks metadata and uploads to PyPI.
+
+After PyPI, the same workflow publishes `server.json` to the official MCP registry with GitHub OIDC (no token).
 
 Run the workflow manually (Actions -> Publish to PyPI -> Run workflow) to push a build to TestPyPI first (needs a `testpypi` publisher/environment).
 
@@ -200,6 +208,12 @@ Everything lives directly under `src/` and is installed as the `ring_mcp` packag
 Services never raise for expected failures: they return `Err(message)`, and only the tool layer calls `.unwrap()` to turn it into a tool error the model can read.
 
 Tests live in `tests/`, which mirrors `src/`, as `pytest_<subject>.py` files with `test_success_...` / `test_failed_...` names. Shared fixtures are in `tests/conftest.py`, recorded ring.ir responses in `tests/fixtures`, data builders in `tests/factory`. A test checks that the tool tables above match the tools the server actually lists.
+
+### Glama listing
+
+The server is listed on Glama: [glama.ai/mcp/servers/khabbazan/ring-mcp](https://glama.ai/mcp/servers/khabbazan/ring-mcp). There you can browse the tools, check the quality score and try the server online with [MCP Inspector](https://glama.ai/mcp/inspector).
+
+<a href="https://glama.ai/mcp/servers/khabbazan/ring-mcp"><img width="380" alt="khabbazan/ring-mcp MCP server" src="https://glama.ai/mcp/servers/khabbazan/ring-mcp/badges/card.svg" /></a>
 
 ## Disclaimer
 

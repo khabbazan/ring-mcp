@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.khabbazan/ring-mcp",
+  "description": "Unofficial read-only MCP server for ring.ir (Ring), Iran's classifieds: search, compare, prices.",
+  "title": "Ring MCP",
+  "websiteUrl": "https://github.com/khabbazan/ring-mcp",
+  "repository": {
+    "url": "https://github.com/khabbazan/ring-mcp",
+    "source": "github"
+  },
+  "version": "0.1.11",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "ring-mcp",
+      "version": "0.1.11",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
