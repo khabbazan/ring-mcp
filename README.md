@@ -5,6 +5,7 @@
 [![Tests](https://github.com/khabbazan/ring-mcp/actions/workflows/tests.yml/badge.svg)](https://github.com/khabbazan/ring-mcp/actions/workflows/tests.yml)
 [![Ruff](https://github.com/khabbazan/ring-mcp/actions/workflows/ruff.yml/badge.svg)](https://github.com/khabbazan/ring-mcp/actions/workflows/ruff.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.khabbazan%2Fring--mcp-7c3aed)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.khabbazan/ring-mcp)
 
 **Give an AI agent a pair of eyes on [Ring](https://ring.ir) (رینگ), Iran's free classifieds app.**
 
