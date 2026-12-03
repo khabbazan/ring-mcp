@@ -1,0 +1,37 @@
+name: Check piwheels
+
+# Starts right after the "Publish to PyPI" workflow finishes successfully for a release.
+# piwheels (Raspberry Pi wheels) has no upload or trigger API: it picks new releases up from PyPI by itself.
+# This workflow only reports whether the new version has shown up there.
+# Note: workflow_run only fires from the workflow file on the default branch.
+on:
+  workflow_run:
+    workflows: ["Publish to PyPI"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  check-piwheels:
+    name: check piwheels
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Wait for the version on piwheels
+        env:
+          TAG: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          version="${TAG#v}"
+          url="https://www.piwheels.org/project/ring-mcp/json/"
+          for i in $(seq 1 30); do
+            if curl -fsS "$url" | grep -q "\"${version}\""; then
+              echo "::notice::ring-mcp ${version} is on piwheels: https://www.piwheels.org/project/ring-mcp/"
+              exit 0
+            fi
+            sleep 60
+          done
+          echo "::warning::ring-mcp ${version} not on piwheels yet (builds can take hours, and pure-Python wheels may be skipped). Check https://www.piwheels.org/project/ring-mcp/"

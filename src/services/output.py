@@ -1,0 +1,44 @@
+"""How tool results are sent: a Persian table for an ad list, otherwise one compact JSON text block."""
+
+import functools
+import json
+
+from .core import relevance_note
+from .table import SIGNATURE, render
+
+_AD_LISTS = ("ads", "best_value", "closest_to_budget", "deals")
+
+
+def _rows(data):
+    """Trim ad rows (dicts with an `id` and `title`): no `published_at` next to `age_h`, no false or empty flags."""
+    if isinstance(data, list):
+        return [_rows(value) for value in data]
+    if not isinstance(data, dict):
+        return data
+    row = "id" in data and "title" in data and "url" in data
+    out = {}
+    for key, value in data.items():
+        if row and (
+            (key == "published_at" and "age_h" in data) or value is None or value is False or value == "" or value == []
+        ):
+            continue
+        out[key] = _rows(value)
+    return out
+
+
+def compact(function):
+    """Return the tool result as a markdown table when it lists ads, else as one compact JSON text block."""
+
+    @functools.wraps(function)
+    async def run(*arguments, **keyword_arguments):
+        """"""
+        data = await function(*arguments, **keyword_arguments)
+        if isinstance(data, dict) and keyword_arguments.get("query"):
+            shown = [card for key in _AD_LISTS for card in data.get(key) or []]
+            if note := relevance_note(shown, keyword_arguments["query"]):
+                data["relevance_note"] = note
+        if isinstance(data, dict):
+            data["notice"] = SIGNATURE
+        return render(data) or json.dumps(_rows(data), ensure_ascii=False, separators=(",", ":"))
+
+    return run

@@ -1,0 +1,56 @@
+[project]
+name = "ring-mcp"
+version = "0.1.10"
+description = "Unofficial read-only MCP server for Ring (ring.ir), Iran's classifieds app: search ads, read details, find the cheapest and best-value ads, appraise prices."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+keywords = [
+    "mcp", "mcp-server", "model-context-protocol", "ring", "ring-ir", "iran", "persian", "farsi",
+    "classifieds", "marketplace", "price-analysis", "toman", "unofficial",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Natural Language :: Persian",
+    "Topic :: Internet :: WWW/HTTP",
+]
+dependencies = ["mcp>=2.2,<3", "httpx>=0.27"]
+
+[project.urls]
+Homepage = "https://github.com/khabbazan/ring-mcp"
+Repository = "https://github.com/khabbazan/ring-mcp"
+Issues = "https://github.com/khabbazan/ring-mcp/issues"
+
+[project.scripts]
+ring-mcp = "ring_mcp.server:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+# Everything lives directly under `src/`; it is installed as the `ring_mcp` package.
+[tool.setuptools]
+package-dir = { ring_mcp = "src" }
+packages = ["ring_mcp", "ring_mcp.tools", "ring_mcp.services", "ring_mcp.prompts", "ring_mcp.resources"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+python_files = ["pytest_*.py"]
+addopts = "-m 'not integration' --import-mode=importlib"
+markers = ["integration: calls the real ring.ir (run with -m integration)"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
