@@ -5,7 +5,7 @@
 [![PyPI](https://img.shields.io/pypi/v/ring-mcp)](https://pypi.org/project/ring-mcp/)
 [![Python](https://img.shields.io/pypi/pyversions/ring-mcp)](https://pypi.org/project/ring-mcp/)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.khabbazan%2Fring--mcp-7c3aed)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.khabbazan/ring-mcp)
-[![mcpfarsi](https://img.shields.io/badge/mcpfarsi-ring--mcp-blue)](https://mcpfarsi.ir/servers/ring-mcp/)
+[![mcpfarsi: Ring MCP](https://mcpfarsi.ir/badge/ring-mcp.svg)](https://mcpfarsi.ir/servers/ring-mcp/)
 
 **Give an AI agent a pair of eyes on [Ring](https://ring.ir) (رینگ), Iran's free classifieds app.**
 
