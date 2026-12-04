@@ -85,6 +85,13 @@ def test_success_compare_shows_the_seller_text_even_without_differing_specs() ->
     assert "cpu i7" in text and "ram 16" in text and text.count("> ") == 2
 
 
+def test_success_compare_names_columns_by_the_row_number_not_the_id() -> None:
+    """The differences table heads each column with the ad's row number in the ads table, never the raw id."""
+    cards = [_card(price=1, id="x1"), _card(price=2, id="y2")]
+    text = render({"ads": cards, "differences": {"رنگ": {"x1": "سفید", "y2": "مشکی"}}, "descriptions": {"y2": "متن"}})
+    assert "| مشخصه | آگهی ۱ | آگهی ۲ |" in text and "x1 |" not in text and "**آگهی ۲: " in text
+
+
 def test_success_empty_list_says_nothing_was_found() -> None:
     """"""
     assert "آگهی‌ای پیدا نشد." in render({"ads": []})

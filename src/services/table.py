@@ -157,12 +157,18 @@ def _section(title: str, cards: list[dict[str, Any]]) -> list[str]:
 
 
 def _differences(data: dict[str, Any]) -> list[str]:
-    """The spec differences of `ring_compare`: one row per spec, one column per ad."""
+    """The spec differences of `ring_compare`: one row per spec, one column per ad, named by its table row number."""
     differences = data.get("differences") or {}
+    numbers = {card.get("id"): persian_digits(number) for number, card in enumerate(data.get("ads") or [], 1)}
     lines = []
     if differences:
         ids = list(next(iter(differences.values())))
-        lines += ["### تفاوت‌ها", "| مشخصه | " + " | ".join(ids) + " |", "|" + "|".join(["---"] * (len(ids) + 1)) + "|"]
+        heads = [f"آگهی {numbers[i]}" if i in numbers else i for i in ids]
+        lines += [
+            "### تفاوت‌ها",
+            "| مشخصه | " + " | ".join(heads) + " |",
+            "|" + "|".join(["---"] * (len(ids) + 1)) + "|",
+        ]
         lines += [
             f"| {_cell(spec)} | " + " | ".join(_cell(_spec_value(spec, values.get(i))) for i in ids) + " |"
             for spec, values in differences.items()
@@ -174,7 +180,8 @@ def _differences(data: dict[str, Any]) -> list[str]:
         titles = {card.get("id"): card.get("title") or "" for card in data.get("ads") or []}
         lines += ["", "### متن توضیحات فروشنده (مشخصات فنی را از اینجا مقایسه کن)"]
         for ad_id, text in descriptions.items():
-            lines.append(f"**{_cell(titles.get(ad_id)) or ad_id}**")
+            name = f"آگهی {numbers[ad_id]}: " if ad_id in numbers else ""
+            lines.append(f"**{name}{_cell(titles.get(ad_id)) or ad_id}**")
             lines.append("> " + text.replace("\n", "  \n> "))
     return lines
 
