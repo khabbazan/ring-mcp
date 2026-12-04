@@ -27,6 +27,22 @@ def _rows(data):
     return out
 
 
+def status_text(data: dict) -> str:
+    """A healthy ring_status as ready-to-show Persian markdown: the health facts, then the example requests."""
+    watches, histories = data["watches"], data["price_histories"]
+    lines = [
+        f"Ring در دسترس است (ring.ir) — تأخیر حدود {data['ring']['latency_ms']} میلی‌ثانیه.",
+        "",
+        f"- نسخه: {data['version']}",
+        f"- پروکسی: {'فعال' if data['proxy'] else 'استفاده نمی‌شود'}",
+        f"- واچ فعال: {watches} — تاریخچه‌ی قیمت: {histories}",
+        "",
+        "نمونه درخواست‌هایی که می‌توانی بپرسی:",
+        *(f"- {example}" for example in data["example_requests"]),
+    ]
+    return "\n".join(lines)
+
+
 def compact(function):
     """Return the tool result as a markdown table when it lists ads, else as one compact JSON text block."""
 
@@ -40,6 +56,8 @@ def compact(function):
                 data["relevance_note"] = note
         name = function.__name__
         if name in QUIET:
+            if isinstance(data, dict) and data.get("example_requests"):
+                return status_text(data)
             return json.dumps(_rows(data), ensure_ascii=False, separators=(",", ":"))
         state = None
         if isinstance(data, dict):

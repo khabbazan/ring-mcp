@@ -175,3 +175,22 @@ def test_success_no_offer_keeps_a_placeholder_in_any_state() -> None:
     for name, state in [(n, None) for n in OFFERS] + list(VARIANTS):
         for text in offers_for(name, state, context) + offers_for(name, state, {}):
             assert "{" not in text and "}" not in text, (name, state, text)
+
+
+async def test_success_a_healthy_status_is_ready_to_show_with_the_examples() -> None:
+    """A reachable Ring gives a Persian markdown answer whose last bullets are the three example requests."""
+    from ring_mcp.tools import status
+
+    async def ring_status() -> dict:
+        """"""
+        return {
+            "example_requests": status.EXAMPLES,
+            "version": "1",
+            "ring": {"ok": True, "latency_ms": 400},
+            "proxy": False,
+            "watches": 1,
+            "price_histories": 5,
+        }
+
+    text = await compact(ring_status)()
+    assert all(f"- {example}" in text for example in status.EXAMPLES) and "400" in text and "توجه" not in text
