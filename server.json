@@ -8,12 +8,12 @@
     "url": "https://github.com/khabbazan/ring-mcp",
     "source": "github"
   },
-  "version": "0.1.14",
+  "version": "0.1.15",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "ring-mcp",
-      "version": "0.1.14",
+      "version": "0.1.15",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
