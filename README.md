@@ -8,6 +8,8 @@
 
 **Give an AI agent a pair of eyes on [Ring](https://ring.ir) (رینگ), Iran's free classifieds app.**
 
+[![mcpfarsi](https://img.shields.io/badge/mcpfarsi-ring--mcp-blue)](https://mcpfarsi.ir/servers/ring-mcp/)
+
 Ring-MCP is an unofficial, read-only [MCP](https://modelcontextprotocol.io) server. Your agent can search ads in any city or province, open an ad in full, compare several ads, find the cheapest or best-value ones for a budget, judge whether a price is fair, and watch a search for new ads. All prices are in Toman. It works in Claude, Cursor, Copilot and any other MCP client.
 
 <!-- mcp-name: io.github.khabbazan/ring-mcp -->
