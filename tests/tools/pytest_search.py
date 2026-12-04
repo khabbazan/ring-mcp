@@ -7,6 +7,7 @@ The following test cases are included:
     - test_success_filters_the_category_lacks_are_reported_as_ignored
     - test_success_sort_cheapest_orders_the_priced_ads
     - test_failed_unknown_category_and_place_reach_the_model
+    - test_success_few_ads_in_a_category_suggest_searching_without_it
 """
 
 from ring_mcp.tools.search import ring_search
@@ -63,3 +64,17 @@ async def test_failed_unknown_category_and_place_reach_the_model(client, referen
     assert "ring_categories" in unknown_category.content[0].text
     unknown_place = await client.call_tool("ring_search", {"place": "ناکجاآباد"})
     assert unknown_place.is_error and "Unknown place" in unknown_place.content[0].text
+
+
+def test_success_few_ads_in_a_category_suggest_searching_without_it() -> None:
+    """Sellers file goods under other categories, so a thin category result says to retry without `category`."""
+    from ring_mcp.tools.search import few_in_category_note
+
+    note = few_in_category_note("watches", "ساعت هوشمند", 1, None)
+    assert note and "فقط ۱" not in note and "فقط 1 آگهی" in note and "بدون `category`" in note
+    assert few_in_category_note(None, "ساعت هوشمند", 1, None) is None  # no category chosen
+    assert few_in_category_note("watches", None, 1, None) is None  # no text: the category alone is the question
+    assert few_in_category_note("watches", "ساعت", 3, None) is None  # enough ads
+    assert (
+        few_in_category_note("watches", "ساعت", 1, "abc") is None
+    )  # more pages exist, the scan was cut, not the category

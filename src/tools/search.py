@@ -30,6 +30,21 @@ from ..services.core import (
     slim,
 )
 
+_FEW_IN_CATEGORY = 3
+
+
+def few_in_category_note(category: str | None, query: str | None, count: int, next_cursor: str | None) -> str | None:
+    """A Persian note when a search limited to a category and a text found only a few ads and no more exist.
+
+    Sellers often file goods in another category than the obvious one, so the category may be what hides the ads.
+    """
+    if not category or not query or count >= _FEW_IN_CATEGORY or next_cursor:
+        return None
+    return (
+        f"در این دسته فقط {count} آگهی برای «{query}» پیدا شد. فروشنده‌ها اغلب کالا را در دسته‌ی دیگری ثبت می‌کنند؛ "
+        "همین جستجو را بدون `category` هم امتحان کن."
+    )
+
 
 @tool("Search ads")
 async def ring_search(
@@ -60,7 +75,10 @@ async def ring_search(
     """Search Ring ads in a city, province or all Iran by category, text and filters; compact cards, prices in Toman.
 
     Ring sorts newest first only; pinned ads lead each page (`pinned`). Filters the category lacks come back in
-    `ignored`. Cards show no technical specs of goods (CPU, RAM, size...): those are in the seller's text, read it with ring_post or ring_compare. Next: ring_post, ring_compare, ring_cheapest, ring_market.
+    `ignored`. Cards show no technical specs of goods (CPU, RAM, size...): those are in the seller's text, read it with
+    ring_post or ring_compare. Do not guess `category` from a product name: sellers often file goods elsewhere (smart
+    watches under mobile accessories, not watches); give it only when the user names it or ring_suggest returns it,
+    and when few ads come back repeat the search without it. Next: ring_post, ring_compare, ring_cheapest, ring_market.
     """
     search_query = (await build_query(
         place, category, query, min_price=min_price, max_price=max_price, min_deposit=min_deposit,
@@ -82,6 +100,7 @@ async def ring_search(
     return slim(
         {
             **search_query.head(),
+            "note": few_in_category_note(search_query.category, query, len(ads[:limit]), got["next_cursor"]),
             "count": len(ads[:limit]),
             "ads": ads[:limit],
             "next_cursor": got["next_cursor"],
