@@ -4,6 +4,7 @@ import functools
 import json
 
 from .core import relevance_note
+from .offers import offers_block, offers_for
 from .table import SIGNATURE, render
 
 _AD_LISTS = ("ads", "best_value", "closest_to_budget", "deals")
@@ -37,8 +38,14 @@ def compact(function):
             shown = [card for key in _AD_LISTS for card in data.get(key) or []]
             if note := relevance_note(shown, keyword_arguments["query"]):
                 data["relevance_note"] = note
+        name = function.__name__
         if isinstance(data, dict):
+            if offers := offers_for(name):
+                data["offers"] = offers
             data["notice"] = SIGNATURE
-        return render(data) or json.dumps(_rows(data), ensure_ascii=False, separators=(",", ":"))
+        if text := render(data):  # the offers go above the notice, which stays the last line
+            block = offers_block(name)
+            return text[: -len(SIGNATURE)] + (block + "\n\n" if block else "") + SIGNATURE
+        return json.dumps(_rows(data), ensure_ascii=False, separators=(",", ":"))
 
     return run

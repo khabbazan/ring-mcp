@@ -8,11 +8,14 @@ from mcp.types import ToolAnnotations
 
 from . import __version__, prompts, resources, tools  # noqa: F401  (importing `tools` registers every tool)
 from .registry import LOCAL, TOOLS
+from .services.offers import OFFERS_RULE
 from .services.output import compact
 from .services.table import RULE
 
 INSTRUCTIONS = f"""\
 {RULE}
+
+{OFFERS_RULE}
 
 Unofficial, read-only access to Ring (ring.ir), Iran's free classifieds app. It cannot log in, post, chat, \
 favourite or reveal a seller's phone (contact the seller on ring.ir).
@@ -53,7 +56,7 @@ for function, title in TOOLS:
     mcp.add_tool(
         compact(function),
         title=title,
-        description=f"{inspect.getdoc(function) or title}\n\n{RULE}",
+        description=f"{inspect.getdoc(function) or title}\n\n{RULE}\n{OFFERS_RULE}",
         annotations=LOCAL_ONLY if function in LOCAL else READ_ONLY,
         structured_output=False,
     )

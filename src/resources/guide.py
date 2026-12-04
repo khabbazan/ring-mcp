@@ -1,5 +1,6 @@
 """Static usage guide."""
 
+from ..services.offers import OFFERS_RULE
 from ..services.table import RULE
 
 GUIDE = """\
@@ -17,4 +18,4 @@ Ring sorts newest first only: price tools rank the pages fetched in the call. Pr
 
 def read() -> str:
     """The usage guide as markdown."""
-    return f"{GUIDE}\n{RULE}\n"
+    return f"{GUIDE}\n{RULE}\n{OFFERS_RULE}\n"

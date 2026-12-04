@@ -54,3 +54,37 @@ async def test_success_every_json_answer_carries_the_notice() -> None:
 
     assert SIGNATURE in await compact(ring_market)()
     assert SIGNATURE in await compact(ring_places)()
+
+
+async def test_success_every_tool_has_three_offers() -> None:
+    """Each scenario (tool) has exactly three offers, so none can be forgotten when a tool is added."""
+    from ring_mcp import tools  # noqa: F401  (importing registers every tool)
+    from ring_mcp.registry import TOOLS
+    from ring_mcp.services.offers import offers_for
+
+    assert TOOLS and all(len(offers_for(function.__name__)) == 3 for function, _ in TOOLS)
+
+
+async def test_success_a_table_shows_the_offers_above_the_notice() -> None:
+    """The three bullets sit between the table and the notice, which stays the last line."""
+    from ring_mcp.services.offers import offers_block
+    from ring_mcp.services.table import SIGNATURE
+
+    async def ring_search() -> dict:
+        """"""
+        return {"ads": _cards("دنا", "پراید", "تیبا")}
+
+    text = await compact(ring_search)()
+    assert offers_block("ring_search") in text and text.endswith(SIGNATURE)
+    assert text.index("پیشنهادها") < text.rindex(SIGNATURE) and text.count("\n- ") == 3
+
+
+async def test_success_a_json_answer_carries_the_offers() -> None:
+    """Statistics and other JSON answers list the offers in an `offers` field."""
+    import json
+
+    async def ring_market() -> dict:
+        """"""
+        return {"stats": {}}
+
+    assert len(json.loads(await compact(ring_market)())["offers"]) == 3
