@@ -169,6 +169,14 @@ def parse_post(ad_id: str, document: str, *, max_images: int = 6, full_text: boo
     return slim(out)
 
 
+# The page answered (HTTP 200) but holds no ad: ring.ir sometimes serves a bare shell. This is not a missing ad.
+NO_AD_DATA = (
+    "ring.ir answered with the ad page but without the ad's data (no title or price), so it cannot be read. "
+    "The site may be limiting requests or may have changed; the ad can still exist. Try again later, or open the "
+    "link on ring.ir."
+)
+
+
 async def fetch_post(ad_id: str) -> Result[str]:
     """The ad page HTML, or `Err` when the ad is gone."""
     match await page(f"/a/{ad_id}"):
@@ -176,7 +184,7 @@ async def fetch_post(ad_id: str) -> Result[str]:
             return error
         case Ok(document):
             if "og:title" not in document:
-                return Err("Not found on ring.ir. The ad may have been removed.", 404)
+                return Err(NO_AD_DATA, 502)
             return Ok(document)
 
 

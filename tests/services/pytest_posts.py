@@ -6,7 +6,10 @@ The following test cases are included:
     - test_success_description_is_the_body_text_not_the_meta_tag
 """
 
-from ring_mcp.services.posts import parse_post
+import pytest
+from ring_mcp.services import posts
+from ring_mcp.services.posts import NO_AD_DATA, fetch_post, parse_post
+from ring_mcp.services.result import Err, Ok
 
 from tests.factory import read_fixture
 
@@ -45,3 +48,28 @@ def test_success_price_per_metre_tile_is_not_the_ad_price() -> None:
     post = parse_post("abc", f"<html><body>{tiles}</body></html>")
     assert post["price"] == 2_000_000_000
     assert "قیمت هر متر" in post["specs"]
+
+
+async def test_failure_a_page_without_ad_data_is_not_reported_as_removed(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A 200 page without `og:title` says the site gave no data, not that the ad is gone."""
+
+    async def bare_shell(path: str) -> Ok[str]:
+        """"""
+        return Ok("<html><head><title>Ring</title></head><body></body></html>")
+
+    monkeypatch.setattr(posts, "page", bare_shell)
+    result = await fetch_post("abc")
+    assert isinstance(result, Err) and result.message == NO_AD_DATA
+    assert "removed" not in result.message and "without the ad's data" in result.message
+
+
+async def test_failure_a_real_404_still_says_the_ad_may_be_removed(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The 404 message of the HTTP layer is unchanged."""
+
+    async def gone(path: str) -> Err:
+        """"""
+        return Err("Not found on ring.ir (HTTP 404). The ad may have been removed.", 404)
+
+    monkeypatch.setattr(posts, "page", gone)
+    result = await fetch_post("abc")
+    assert isinstance(result, Err) and "may have been removed" in result.message
