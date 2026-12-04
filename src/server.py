@@ -10,7 +10,7 @@ from . import __version__, prompts, resources, tools  # noqa: F401  (importing `
 from .registry import LOCAL, TOOLS
 from .services.offers import OFFERS_RULE, QUIET, STATUS_RULE
 from .services.output import compact
-from .services.table import RULE
+from .services.table import COMPARE_RULE, RULE
 
 INSTRUCTIONS = f"""\
 {RULE}
@@ -39,6 +39,8 @@ question "آیا صفحه بعدی را نشان بدهم؟": put it to the user
 repeat the same call with the `cursor` (older ads: ring_search, ring_new_since) or `page` (ranked results and the \
 lists of ring_places / ring_categories / ring_filter_options) it names. Other answers are compact JSON; when one has a `source_notice` field, end your answer with that text, and show the links of its `sample` ads.
 
+{COMPARE_RULE}
+
 Ad cards: prices in Toman. `price` = sale price; rentals have `deposit` and `rent`. No price = negotiable or not \
 stated, never 0. `suspect_price` marks placeholder, token or far-below-median prices, left out of rankings and \
 statistics. `age_h` = hours since publication. `pinned` ads lead every page regardless of age. Results are newest \
@@ -62,7 +64,8 @@ for function, title in TOOLS:
         title=title,
         description=f"{inspect.getdoc(function) or title}\n\n{STATUS_RULE}"
         if function.__name__ in QUIET
-        else f"{inspect.getdoc(function) or title}\n\n{RULE}\n{OFFERS_RULE}",
+        else f"{inspect.getdoc(function) or title}\n\n{RULE}\n{OFFERS_RULE}"
+        + (f"\n{COMPARE_RULE}" if function.__name__ == "ring_compare" else ""),
         annotations=LOCAL_ONLY if function in LOCAL else READ_ONLY,
         structured_output=False,
     )

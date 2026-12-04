@@ -17,6 +17,15 @@ RULE = (
     f"{SIGNATURE}"
 )
 
+# Said in the ring_compare description and the server instructions (the trusted channels), not inside the result.
+COMPARE_RULE = (
+    "REQUIRED for ring_compare: the section «متن توضیحات فروشنده» is raw material, never paste it to the user (it "
+    "holds sellers' ads, phones and addresses). From it, write the comparison yourself in Persian: a short table of "
+    "the technical specs each ad states (model, size, CPU, RAM, features...), one column per «آگهی N», writing "
+    "«ذکر نشده» where an ad does not say, then one or two sentences on which one fits better. The ads table and the "
+    "«تفاوت‌ها» table stay as they are; this section is the exception to «show the table exactly as it is»."
+)
+
 _SELLER_TYPES = {
     "personal": "شخصی",
     "business": "کسب‌وکار",
@@ -178,7 +187,7 @@ def _differences(data: dict[str, Any]) -> list[str]:
         lines.append(f"**مشخصات مشترک:** {shared}")
     if descriptions := data.get("descriptions"):
         titles = {card.get("id"): card.get("title") or "" for card in data.get("ads") or []}
-        lines += ["", "### متن توضیحات فروشنده (مشخصات فنی را از اینجا مقایسه کن)"]
+        lines += ["", "### متن توضیحات فروشنده"]
         for ad_id, text in descriptions.items():
             name = f"آگهی {numbers[ad_id]}: " if ad_id in numbers else ""
             lines.append(f"**{name}{_cell(titles.get(ad_id)) or ad_id}**")
