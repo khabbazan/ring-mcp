@@ -1,6 +1,6 @@
 [project]
 name = "ring-mcp"
-version = "0.1.20"
+version = "0.1.21"
 description = "Unofficial read-only MCP server for Ring (ring.ir), Iran's classifieds app: search ads, read details, find the cheapest and best-value ads, appraise prices."
 readme = "README.md"
 license = "MIT"

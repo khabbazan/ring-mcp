@@ -105,10 +105,9 @@ def test_success_footer_asks_the_user_before_the_next_page() -> None:
     assert "آیا صفحه بعدی را نشان بدهم؟" in older and 'cursor="abc"' in older
 
 
-def test_success_table_has_a_last_row_with_the_notice() -> None:
-    """The notice is also the last row of every table, so it survives when an agent reformats the table."""
-    table = ads_table([_card(price=1), _card(price=2)])
-    assert table.splitlines()[-1].startswith("|") and SIGNATURE in table.splitlines()[-1]
+def test_success_table_itself_has_no_notice_row() -> None:
+    """The notice is said once, as the last line of the answer; a row inside the table would be copied twice."""
+    assert SIGNATURE not in ads_table([_card(price=1), _card(price=2)])
 
 
 def test_success_long_titles_are_cut_but_error_messages_are_not() -> None:

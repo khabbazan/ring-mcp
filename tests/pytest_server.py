@@ -30,14 +30,17 @@ async def test_success_readme_tool_tables_match_the_served_tools(client) -> None
 
 async def test_success_the_notice_rule_is_in_every_tool_prompt_and_the_guide(client) -> None:
     """The «show this line, never drop it» rule is stated in every tool description, prompt and the guide."""
-    from ring_mcp.services.offers import OFFERS_RULE
+    from ring_mcp.server import INSTRUCTIONS
+    from ring_mcp.services.offers import OFFERS_RULE, STATUS_RULE
     from ring_mcp.services.table import RULE, SIGNATURE
 
     tools = (await client.list_tools()).tools
     answering = [tool for tool in tools if tool.name != "ring_status"]  # the status check is quiet
     assert answering and all(RULE in (tool.description or "") for tool in answering)
     assert all(OFFERS_RULE in (tool.description or "") for tool in answering)
-    assert RULE not in next(tool.description for tool in tools if tool.name == "ring_status")
+    status = next(tool.description for tool in tools if tool.name == "ring_status")
+    assert RULE not in status and STATUS_RULE in status  # the status check is quiet but must show its examples
+    assert STATUS_RULE in INSTRUCTIONS
     for prompt in (await client.list_prompts()).prompts:
         arguments = {argument.name: "x" for argument in prompt.arguments or [] if argument.required}
         assert RULE in (await client.get_prompt(prompt.name, arguments)).messages[0].content.text

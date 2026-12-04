@@ -8,6 +8,12 @@ import re
 
 QUIET = {"ring_status"}  # answers without offers or notice: the status check is only a health check
 OFFERS_LABEL = "follow_up_options:"  # a data label, not a sentence in the assistant's voice
+STATUS_RULE = (
+    "REQUIRED for ring_status: after the one-line health report (version, latency) always show the example requests "
+    "from the answer to the user, all of them, as bullet points one per line and word for word, under a line like "
+    "«نمونه درخواست‌هایی که می‌توانی بپرسی:». Never drop them and never replace them with your own examples. This "
+    "answer has no «توجه» line and no offers."
+)
 OFFERS_TITLE = "اگر می‌خواهی می‌توانم کارهای زیر را انجام بدهم:"
 OFFERS_RULE = (
     "REQUIRED: every answer ends with 3 bullet-point offers (the `follow_up_options` field, or the bullets under the table). "

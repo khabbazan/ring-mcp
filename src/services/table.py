@@ -12,7 +12,9 @@ SIGNATURE = "توجه: این نتایج به صورت غیر رسمی از من
 # Said in every tool description, prompt, resource and in the server instructions.
 RULE = (
     "REQUIRED: every answer built from Ring ends with this line, shown to the user word for word, never summarized, "
-    f"shortened or dropped, even when you reformat the results or add your own notes: {SIGNATURE}"
+    "shortened or dropped, even when you reformat the results or add your own notes. It is the very last line of your "
+    "own answer, after the offers, once, outside the table (the table has no such row). "
+    f"{SIGNATURE}"
 )
 
 _SELLER_TYPES = {
@@ -75,13 +77,6 @@ def _title(card: dict[str, Any]) -> str:
     return f"{marks} {text}".strip()
 
 
-def _notice_row(columns: int, at: int) -> str:
-    """A last table row holding the unofficial notice in column `at`: it stays when an agent reformats the table."""
-    cells = [""] * columns
-    cells[at] = SIGNATURE
-    return "| " + " | ".join(cells) + " |"
-
-
 def ads_table(cards: list[dict[str, Any]]) -> str:
     """The cards as one markdown table; columns for score, area and discount appear only when a card has them."""
     optional = [
@@ -109,7 +104,6 @@ def ads_table(cards: list[dict[str, Any]]) -> str:
     keep = [index for index in range(len(header)) if index < 3 or any(row[index] for row in rows)]
     lines = ["| " + " | ".join(header[i] for i in keep) + " |", "|" + "|".join(["---"] * len(keep)) + "|"]
     lines += ["| " + " | ".join(row[i] for i in keep) + " |" for row in rows]
-    lines.append(_notice_row(len(keep), 1))
     return "\n".join(lines)
 
 
@@ -173,7 +167,6 @@ def _differences(data: dict[str, Any]) -> list[str]:
             f"| {_cell(spec)} | " + " | ".join(_cell(_spec_value(spec, values.get(i))) for i in ids) + " |"
             for spec, values in differences.items()
         ]
-        lines.append(_notice_row(len(ids) + 1, 0))
     if data.get("shared_specs"):
         shared = "، ".join(f"{_cell(key)}: {_cell(value)}" for key, value in data["shared_specs"].items())
         lines.append(f"**مشخصات مشترک:** {shared}")
