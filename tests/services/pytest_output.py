@@ -76,7 +76,7 @@ async def test_success_a_table_shows_the_offers_above_the_notice() -> None:
 
     text = await compact(ring_search)()
     assert offers_block("ring_search") in text and text.endswith(SIGNATURE)
-    assert text.index("پیشنهادها") < text.rindex(SIGNATURE) and text.count("\n- ") == 3
+    assert text.index("اگر می‌خواهی") < text.rindex(SIGNATURE) and text.count("\n- ") == 3
 
 
 async def test_success_a_json_answer_carries_the_offers() -> None:
@@ -99,3 +99,79 @@ async def test_success_the_status_answer_has_no_notice_and_no_offers() -> None:
 
     text = await compact(ring_status)()
     assert "توجه" not in text and "offers" not in text and "notice" not in text
+
+
+async def test_success_offers_follow_the_number_of_ads_found() -> None:
+    """No result, one ad and several ads each get their own three offers, under the fixed lead-in line."""
+    from ring_mcp.services.offers import OFFERS_TITLE, offers_for
+
+    async def ring_search(count: int) -> dict:
+        """"""
+        return {"ads": _cards(*["مبل"] * count)}
+
+    none = await compact(ring_search)(count=0)
+    one = await compact(ring_search)(count=1)
+    many = await compact(ring_search)(count=3)
+    assert "بازتر کنم" in none and offers_for("ring_search", "one")[0] in one and "کنار هم مقایسه" in many
+    assert all(OFFERS_TITLE in text and text.count("\n- ") == 3 for text in (none, one, many))
+
+
+def test_success_offers_follow_the_situation_of_every_kind_of_answer() -> None:
+    """Each tool picks its offers from what its answer holds: nothing found, a thin sample, a low price..."""
+    from ring_mcp.services.offers import VARIANTS, offers_for, state_of
+
+    cases = [
+        ("ring_places", {"count": 0}, {}, "none"),
+        ("ring_categories", {"count": 0}, {}, "none"),
+        ("ring_filters", {"count": 0}, {}, "none"),
+        ("ring_filter_options", {"count": 0}, {}, "none"),
+        ("ring_suggest", {"categories": [], "businesses": []}, {}, "none"),
+        ("ring_market", {"priced": 0}, {}, "none"),
+        ("ring_market", {"priced": 3}, {}, "thin"),
+        ("ring_market", {"priced": 30}, {}, None),
+        ("ring_appraise", {"verdict": "insufficient comparables"}, {}, "thin"),
+        ("ring_appraise", {"verdict": "well below market"}, {}, "low"),
+        ("ring_appraise", {"verdict": "above market"}, {}, "high"),
+        ("ring_appraise", {"verdict": "fair"}, {}, None),
+        ("ring_watch", {"count": 0}, {"action": "list"}, "empty"),
+        ("ring_watch", {"id": "a"}, {"action": "create"}, "created"),
+        ("ring_watch", {"deleted": "a"}, {"action": "delete"}, "deleted"),
+        ("ring_watch", {"checked": 1, "new_ads": 0}, {"action": "check"}, "nothing_new"),
+        ("ring_watch", {"checked": 1, "new_ads": 4}, {"action": "check"}, None),
+        ("ring_price_trend", {"points": 1}, {}, "first"),
+        ("ring_posts", {"ads": [{"id": "a", "error": "x"}]}, {}, "errors"),
+        ("ring_new_since", {"ads": []}, {}, "none"),
+        ("ring_export", {"rows": 0}, {}, "none"),
+        ("ring_cheapest", {"ads": []}, {}, "none"),
+        ("ring_cheapest", {"ads": _cards("a"), "next_page": 2}, {"limit": 1}, None),  # one shown, more exist
+        ("ring_search", {"ads": _cards("a"), "next_cursor": "c"}, {"limit": 1}, None),
+        ("ring_cheapest", {"ads": _cards("a")}, {}, "one"),
+        ("ring_search", {"ads": _cards("a")}, {"limit": 1}, None),  # the cap, not the search, made it one ad
+        ("ring_post", {"id": "a"}, {}, None),
+        ("ring_compare", {"ads": []}, {}, None),
+    ]
+    for name, data, arguments, expected in cases:
+        assert state_of(name, data, arguments) == expected, (name, data)
+        assert len(offers_for(name, expected)) == 3
+    assert all(len(offers) == 3 for offers in VARIANTS.values())
+
+
+def test_success_offers_are_filled_with_the_item_and_the_place() -> None:
+    """The search text and the place come into the offers; without an item the «…» phrase disappears."""
+    from ring_mcp.services.offers import context_of, offers_for
+
+    context = context_of({}, {"query": "مبل هفت نفره", "place": "مشهد"})
+    filled = " ".join(offers_for("ring_search", None, context))
+    assert "«مبل هفت نفره»" in filled and "مشهد" in filled and "{" not in filled
+    bare = " ".join(offers_for("ring_search", None, context_of({}, {})))
+    assert "«" not in bare and "{" not in bare and "کل ایران" in bare
+
+
+def test_success_no_offer_keeps_a_placeholder_in_any_state() -> None:
+    """Every offer of every tool and state comes out without a `{...}` left in it."""
+    from ring_mcp.services.offers import OFFERS, VARIANTS, offers_for
+
+    context = {"what": "پراید", "place": "کرج"}
+    for name, state in [(n, None) for n in OFFERS] + list(VARIANTS):
+        for text in offers_for(name, state, context) + offers_for(name, state, {}):
+            assert "{" not in text and "}" not in text, (name, state, text)
