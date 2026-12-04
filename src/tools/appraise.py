@@ -17,7 +17,7 @@ from ..services.core import (
     sane,
     slim,
 )
-from ..services.posts import comparables, fetch_post, parse_post
+from ..services.posts import comparables, get_post
 from ..services.result import ApiError
 
 
@@ -61,12 +61,11 @@ async def ring_appraise(
     """
     subject: dict[str, Any]
     if id:
-        document = (await fetch_post(id)).unwrap()
-        post = parse_post(id, document, max_images=0)
+        post = (await get_post(id, max_images=0)).unwrap()
         value = post.get("price") or post.get("rent")
         if not value:
             raise ApiError("This ad has no price (negotiable), so there is nothing to appraise.")
-        comparable_cards, used = (await comparables(id, document, need=40, pages=pages)).unwrap()
+        comparable_cards, used = (await comparables(id, post, need=40, pages=pages)).unwrap()
         subject = slim(
             {
                 "id": id,
@@ -97,6 +96,9 @@ async def ring_appraise(
         )
     cheaper = sum(1 for comparable_price in prices if comparable_price < value) / len(prices) * 100
     confidence = "high" if len(prices) >= 40 and not widened else "medium" if len(prices) >= 15 else "low"
+    from_card = bool(id) and post.get("source") == "search"
+    if from_card:  # no specs known: the comparison is by category and two title words only
+        confidence = "low" if confidence == "high" else confidence
     far = not (stats["median"] / 10 <= value <= stats["median"] * 10)
     if far:
         confidence = "low"
@@ -117,6 +119,12 @@ async def ring_appraise(
             + (
                 " The price is more than 10x away from the median: the ad is probably not like the others."
                 if far
+                else ""
+            )
+            + (
+                " The ad was read from a search card (no specs), so ads are matched by category and the first words of "
+                "its title only: treat the verdict as a rough guide."
+                if from_card
                 else ""
             ),
         }

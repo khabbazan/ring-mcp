@@ -6,7 +6,7 @@ from pydantic import Field
 
 from ..registry import tool
 from ..services.core import AdId
-from ..services.posts import fetch_post, parse_post
+from ..services.posts import get_post
 
 
 @tool("Ad details")
@@ -19,6 +19,8 @@ async def ring_post(
 ) -> dict[str, Any]:
     """Everything public about one ad: price in Toman, specs, description, images, category, map point.
 
-    No phone number or chat: contact the seller on ring.ir via `url`. Next: ring_similar, ring_appraise, ring_compare.
+    Without the ad page (ring.ir may serve no data) it answers from the search card of an ad a search showed in this
+    session: price, place, condition, no description or specs (`source: search`). No phone number or chat: contact the
+    seller on ring.ir via `url`. Next: ring_similar, ring_appraise, ring_compare.
     """
-    return parse_post(id, (await fetch_post(id)).unwrap(), full_text=full_text, max_images=max_images)
+    return (await get_post(id, full_text=full_text, max_images=max_images)).unwrap()

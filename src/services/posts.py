@@ -8,11 +8,13 @@ The list API ids and the page ids are the same.
 import html as htmllib
 import json
 import re
+import time
 from typing import Any
 
 from .core import SearchQuery, fetch_cards, main_price, resolve_zone, slim, to_integer
 from .http import SITE, page
 from .result import Err, Ok, Result
+from .seen import recall
 
 _TILE = re.compile(r'<span class="MuiTypography[^"]*">([^<]+)</span></div><p class="MuiTypography[^"]*">([^<]+)</p>')
 
@@ -169,12 +171,68 @@ def parse_post(ad_id: str, document: str, *, max_images: int = 6, full_text: boo
     return slim(out)
 
 
-# The page answered (HTTP 200) but holds no ad: ring.ir sometimes serves a bare shell. This is not a missing ad.
+# The page answered (HTTP 200) but holds no ad: ring.ir serves a bare shell and loads the data from a guarded endpoint.
 NO_AD_DATA = (
     "ring.ir answered with the ad page but without the ad's data (no title or price), so it cannot be read. "
-    "The site may be limiting requests or may have changed; the ad can still exist. Try again later, or open the "
-    "link on ring.ir."
+    "The ad can still exist: open its link on ring.ir. A stored copy exists only for ads shown by a search in this "
+    "session (run ring_search for it first)."
 )
+SEARCH_NOTE = (
+    "From the search list: ring.ir no longer serves the ad page as readable HTML, so there is no full description, "
+    "specs, images or map point. Open `url` on ring.ir for those."
+)
+_PAGE_PAUSE = 600  # seconds the ad page is not asked again after it came back without data
+_page_empty_until = 0.0
+
+
+def post_from_search(ad_id: str) -> dict[str, Any] | None:
+    """The ad as far as a list card tells it (price, place text, condition, photo count), or None when unseen."""
+    entry = recall(ad_id)
+    if not entry:
+        return None
+    ad_card = entry["card"]
+    rental = "deposit" in ad_card or "rent" in ad_card
+    return slim(
+        {
+            "id": ad_id,
+            "title": ad_card.get("title"),
+            "price": None if rental else ad_card.get("price"),
+            "deposit": ad_card.get("deposit"),
+            "rent": ad_card.get("rent"),
+            "negotiable": not rental and not ad_card.get("price"),
+            "category": entry.get("category"),
+            "place_slug": entry.get("place_slug"),
+            "location_text": ad_card.get("zone"),
+            "specs": {"وضعیت": ad_card["info"]} if ad_card.get("info") else {},
+            "photos": ad_card.get("photos"),
+            "age_h": ad_card.get("age_h"),
+            "seller_type": ad_card.get("seller_type"),
+            "escrow": ad_card.get("escrow"),
+            "urgent": ad_card.get("urgent"),
+            "suspect_price": ad_card.get("suspect_price") or [],
+            "url": f"{SITE}/a/{ad_id}",
+            "source": "search",
+            "note": SEARCH_NOTE,
+        }
+    )
+
+
+async def get_post(ad_id: str, *, max_images: int = 6, full_text: bool = False) -> Result[dict[str, Any]]:
+    """The ad as a dict: from its page when that holds the data, else from the card a search showed, else `Err`.
+
+    After one data-less page the page is not asked again for a few minutes."""
+    global _page_empty_until
+    if time.monotonic() >= _page_empty_until:
+        match await fetch_post(ad_id):
+            case Ok(document):
+                return Ok(parse_post(ad_id, document, max_images=max_images, full_text=full_text))
+            case Err(message) as error if message != NO_AD_DATA:
+                return error
+            case _:
+                _page_empty_until = time.monotonic() + _PAGE_PAUSE
+    if found := post_from_search(ad_id):
+        return Ok(found)
+    return Err(NO_AD_DATA, 502)
 
 
 async def fetch_post(ad_id: str) -> Result[str]:
@@ -189,16 +247,18 @@ async def fetch_post(ad_id: str) -> Result[str]:
 
 
 async def comparables(
-    ad_id: str, document: str, *, need: int, pages: int
+    ad_id: str, post: dict[str, Any], *, need: int, pages: int
 ) -> Result[tuple[list[dict[str, Any]], list[str]]]:
     """Ads like this one, narrowest first: the ad's category in its province with the brand word from its
     «برند و تیپ» spec as text, the same in all Iran, then without the brand word. Stops once `need` priced ads (not
     the ad itself) are found. Returns `Ok((cards, names of the levels used))`."""
-    post = parse_post(ad_id, document, max_images=0)
     category_code = post.get("category")
     if not category_code:
-        return Err("This ad page names no category, so similar ads cannot be searched.")
+        return Err("This ad has no known category, so similar ads cannot be searched.")
     brand = (post.get("specs", {}).get("برند و تیپ") or "").split(" ")[0]
+    if not brand and post.get("source") == "search":  # no spec tiles: the first word of the title stands in
+        words = [word for word in (post.get("title") or "").split() if len(word) >= 3 and not word.isdigit()]
+        brand = " ".join(words[:2])  # the first two plain words of the title
     zone = None
     if post.get("place_slug"):
         if isinstance(

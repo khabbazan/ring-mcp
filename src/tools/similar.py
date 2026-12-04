@@ -6,7 +6,7 @@ from pydantic import Field
 
 from ..registry import tool
 from ..services.core import AdId, slim
-from ..services.posts import comparables, fetch_post
+from ..services.posts import comparables, get_post
 
 
 @tool("Similar ads")
@@ -20,6 +20,6 @@ async def ring_similar(
     Ring has no similar-ads endpoint, so this is a category + brand-text search: refine with ring_search + `query`.
     Next: ring_compare, ring_appraise.
     """
-    document = (await fetch_post(id)).unwrap()
-    cards, used = (await comparables(id, document, need=limit, pages=pages)).unwrap()
+    post = (await get_post(id, max_images=0)).unwrap()
+    cards, used = (await comparables(id, post, need=limit, pages=pages)).unwrap()
     return slim({"id": id, "basis": used, "count": len(cards[:limit]), "ads": cards[:limit]})

@@ -14,6 +14,7 @@ from pydantic import Field
 
 from .http import SITE, api
 from .result import Err, Ok, Result
+from .seen import remember
 
 # ---------------------------------------------------------------- text and numbers
 
@@ -701,6 +702,7 @@ async def fetch_cards(
             ad_card = card(row, reference_time)
             if not ad_card["id"] or ad_card["id"] in seen:
                 continue
+            remember(ad_card, row, search_query.category, search_query.zone)
             seen.add(ad_card["id"])
             if not ad_card.get("pinned"):
                 times.append(parse_time(ad_card.get("published_at")))

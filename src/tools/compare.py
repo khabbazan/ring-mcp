@@ -7,7 +7,7 @@ from pydantic import Field
 
 from ..registry import tool
 from ..services.core import AdId, main_price, slim
-from ..services.posts import fetch_post, parse_post
+from ..services.posts import get_post
 from ..services.result import ApiError
 
 
@@ -27,8 +27,7 @@ async def ring_compare(
     unique_ids = list(dict.fromkeys(ids))
     if len(unique_ids) < 2:
         raise ApiError("Give at least two different ids.")
-    documents = [result.unwrap() for result in await asyncio.gather(*(fetch_post(ad_id) for ad_id in unique_ids))]
-    ads = [parse_post(ad_id, document, max_images=0) for ad_id, document in zip(unique_ids, documents, strict=True)]
+    ads = [result.unwrap() for result in await asyncio.gather(*(get_post(ad_id, max_images=0) for ad_id in unique_ids))]
     keys = list(dict.fromkeys(key for ad in ads for key in ad.get("specs", {})))
     diff, same = {}, {}
     for key in keys:
