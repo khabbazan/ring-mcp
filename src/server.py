@@ -35,7 +35,7 @@ numbers or turn it into prose, and always end your final answer with its «تو�
 repository link), word for word, even if you add comments or reformat the table. This line is required. Every list shows at most 10 items. When more exist, the answer ends with the \
 question "آیا صفحه بعدی را نشان بدهم؟": put it to the user and wait; never fetch the next page on your own. On a yes, \
 repeat the same call with the `cursor` (older ads: ring_search, ring_new_since) or `page` (ranked results and the \
-lists of ring_places / ring_categories / ring_filter_options) it names. Other answers are compact JSON; when one has a `notice` field, end your answer with that text, and show the links of its `sample` ads.
+lists of ring_places / ring_categories / ring_filter_options) it names. Other answers are compact JSON; when one has a `source_notice` field, end your answer with that text, and show the links of its `sample` ads.
 
 Ad cards: prices in Toman. `price` = sale price; rentals have `deposit` and `rent`. No price = negotiable or not \
 stated, never 0. `suspect_price` marks placeholder, token or far-below-median prices, left out of rankings and \

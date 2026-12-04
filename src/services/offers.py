@@ -7,13 +7,14 @@ for word and ask which one the user wants. On a yes the agent calls the tool the
 import re
 
 QUIET = {"ring_status"}  # answers without offers or notice: the status check is only a health check
+OFFERS_LABEL = "follow_up_options:"  # a data label, not a sentence in the assistant's voice
 OFFERS_TITLE = "اگر می‌خواهی می‌توانم کارهای زیر را انجام بدهم:"
 OFFERS_RULE = (
-    "REQUIRED: every answer ends with 3 bullet-point offers (the `offers` field, or the bullets under the table). "
-    "Show them with their lead-in line «اگر می‌خواهی می‌توانم کارهای زیر را انجام بدهم:» and all three as bullet points "
+    "REQUIRED: every answer ends with 3 bullet-point offers (the `follow_up_options` field, or the bullets under the table). "
+    "Show them with this lead-in line (it is not part of the data) «اگر می‌خواهی می‌توانم کارهای زیر را انجام بدهم:» and all three as bullet points "
     "under it, word for word. Never drop, shorten or reword them, never write an offer of your own (no «if you want I "
     "can…» sentence, no extra suggestion) and ask which one they want. On a yes, call the tool the offer describes. "
-    "Put them before the «توجه» line, which stays last."
+    "Put them before the «توجه» line (`source_notice`), which stays last."
 )
 
 OFFERS: dict[str, tuple[str, str, str]] = {
@@ -285,4 +286,4 @@ def offers_for(name: str, state: str | None = None, context: dict[str, str] | No
 def offers_block(name: str, state: str | None = None, context: dict[str, str] | None = None) -> str:
     """The offers as a lead-in line and a bullet list, or an empty string for an unknown tool."""
     offers = offers_for(name, state, context)
-    return "\n".join([OFFERS_TITLE, *(f"- {offer}" for offer in offers)]) if offers else ""
+    return "\n".join([OFFERS_LABEL, *(f"- {offer}" for offer in offers)]) if offers else ""

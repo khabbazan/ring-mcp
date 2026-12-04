@@ -13,7 +13,7 @@ async def test_success_working_status_suggests_example_requests(monkeypatch: pyt
 
     monkeypatch.setattr(status, "api", fine)
     answer = await status.ring_status()
-    assert answer["ring"]["ok"] and answer["suggest_to_user"] == status.EXAMPLES
+    assert answer["ring"]["ok"] and answer["example_requests"] == status.EXAMPLES
 
 
 async def test_failed_unreachable_status_has_no_suggestions(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -24,4 +24,4 @@ async def test_failed_unreachable_status_has_no_suggestions(monkeypatch: pytest.
 
     monkeypatch.setattr(status, "api", down)
     answer = await status.ring_status()
-    assert not answer["ring"]["ok"] and "suggest_to_user" not in answer
+    assert not answer["ring"]["ok"] and "example_requests" not in answer

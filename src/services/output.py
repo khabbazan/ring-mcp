@@ -46,11 +46,11 @@ def compact(function):
             state = state_of(name, data, keyword_arguments)
             context = context_of(data, keyword_arguments)
             if offers := offers_for(name, state, context):
-                data["offers"] = offers
-            data["notice"] = SIGNATURE
+                data["follow_up_options"] = offers
+            data["source_notice"] = SIGNATURE
         if text := render(data):  # the offers go above the notice, which stays the last line
             block = offers_block(name, state, context)
-            return text[: -len(SIGNATURE)] + (block + "\n\n" if block else "") + SIGNATURE
+            return text[: -len(SIGNATURE)] + (block + "\n\n" if block else "") + f"source_notice: {SIGNATURE}"
         return json.dumps(_rows(data), ensure_ascii=False, separators=(",", ":"))
 
     return run

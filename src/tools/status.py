@@ -15,10 +15,6 @@ EXAMPLES = [
     "یک آپارتمان دوخوابه در شیراز زیر ۵ میلیارد تومان پیدا کن",
     "میانه‌ی قیمت پراید ۱۱۱ در کرج چقدر است؟",
 ]
-NEXT_STEP = (
-    "Tell the user in Persian that Ring works (version, latency), then show these example requests as three "
-    "bullet points, one per line and word for word, so they can ask right away. Add nothing after them."
-)
 
 
 @tool("Server status")
@@ -34,7 +30,7 @@ async def ring_status() -> dict[str, Any]:
         case Err(message):
             reach = {"ok": False, "error": message}
     state = store.load()
-    hint: dict[str, Any] = {"suggest_to_user": EXAMPLES, "instruction": NEXT_STEP} if reach["ok"] else {}
+    hint: dict[str, Any] = {"example_requests": EXAMPLES} if reach["ok"] else {}
     return {
         **hint,
         "version": __version__,

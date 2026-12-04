@@ -76,18 +76,18 @@ async def test_success_a_table_shows_the_offers_above_the_notice() -> None:
 
     text = await compact(ring_search)()
     assert offers_block("ring_search") in text and text.endswith(SIGNATURE)
-    assert text.index("اگر می‌خواهی") < text.rindex(SIGNATURE) and text.count("\n- ") == 3
+    assert text.index("follow_up_options:") < text.rindex(SIGNATURE) and text.count("\n- ") == 3
 
 
 async def test_success_a_json_answer_carries_the_offers() -> None:
-    """Statistics and other JSON answers list the offers in an `offers` field."""
+    """Statistics and other JSON answers list the offers in a `follow_up_options` field."""
     import json
 
     async def ring_market() -> dict:
         """"""
         return {"stats": {}}
 
-    assert len(json.loads(await compact(ring_market)())["offers"]) == 3
+    assert len(json.loads(await compact(ring_market)())["follow_up_options"]) == 3
 
 
 async def test_success_the_status_answer_has_no_notice_and_no_offers() -> None:
@@ -98,12 +98,12 @@ async def test_success_the_status_answer_has_no_notice_and_no_offers() -> None:
         return {"version": "x"}
 
     text = await compact(ring_status)()
-    assert "توجه" not in text and "offers" not in text and "notice" not in text
+    assert "توجه" not in text and "follow_up_options" not in text and "source_notice" not in text
 
 
 async def test_success_offers_follow_the_number_of_ads_found() -> None:
     """No result, one ad and several ads each get their own three offers, under the fixed lead-in line."""
-    from ring_mcp.services.offers import OFFERS_TITLE, offers_for
+    from ring_mcp.services.offers import offers_for
 
     async def ring_search(count: int) -> dict:
         """"""
@@ -113,7 +113,7 @@ async def test_success_offers_follow_the_number_of_ads_found() -> None:
     one = await compact(ring_search)(count=1)
     many = await compact(ring_search)(count=3)
     assert "بازتر کنم" in none and offers_for("ring_search", "one")[0] in one and "کنار هم مقایسه" in many
-    assert all(OFFERS_TITLE in text and text.count("\n- ") == 3 for text in (none, one, many))
+    assert all("follow_up_options:" in text and text.count("\n- ") == 3 for text in (none, one, many))
 
 
 def test_success_offers_follow_the_situation_of_every_kind_of_answer() -> None:
