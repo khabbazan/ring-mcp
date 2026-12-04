@@ -57,7 +57,7 @@ async def ring_new_since(
 
     Pass the previous call's `latest` as `since`. Pinned ads lead every page and are listed only if newer than the
     cutoff. `more` true: the limit or page count cut off new ads: raise `limit` / `pages` before using `latest`,
-    or the cut-off ads are skipped.
+    or the cut-off ads are skipped. Next: ring_post, ring_compare.
     """
     search_query = (await build_query(
         place, category, query, min_price=min_price, max_price=max_price, min_deposit=min_deposit,

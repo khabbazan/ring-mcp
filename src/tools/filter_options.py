@@ -20,7 +20,7 @@ async def ring_filter_options(
 ) -> dict[str, Any]:
     """Allowed values of a select filter (brands, years, colours...), searchable by Persian text.
 
-    Pass the `value`s in `filters` of the search tools, e.g. {'brand': ['peugeot-parent']}.
+    Pass the `value`s in `filters` of the search tools, e.g. {'brand': ['peugeot-parent']}. Next: ring_search.
     """
     code = (await resolve_category(category)).unwrap()
     if not code:

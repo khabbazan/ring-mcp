@@ -79,6 +79,12 @@ def test_success_compare_values_translated_and_grouped() -> None:
     assert "۲۵۰٬۰۰۰ کیلومتر" in text and "سالم" in text
 
 
+def test_success_compare_shows_the_seller_text_even_without_differing_specs() -> None:
+    """Specs of goods live in the description: it is rendered although `differences` is empty."""
+    text = render({"ads": [_card(price=1, id="a1")], "descriptions": {"a1": "cpu i7\nram 16"}})
+    assert "cpu i7" in text and "ram 16" in text and text.count("> ") == 2
+
+
 def test_success_empty_list_says_nothing_was_found() -> None:
     """"""
     assert "آگهی‌ای پیدا نشد." in render({"ads": []})

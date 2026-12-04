@@ -60,7 +60,7 @@ async def ring_search(
     """Search Ring ads in a city, province or all Iran by category, text and filters; compact cards, prices in Toman.
 
     Ring sorts newest first only; pinned ads lead each page (`pinned`). Filters the category lacks come back in
-    `ignored`. Next: ring_post, ring_compare, ring_cheapest, ring_market.
+    `ignored`. Cards show no technical specs of goods (CPU, RAM, size...): those are in the seller's text, read it with ring_post or ring_compare. Next: ring_post, ring_compare, ring_cheapest, ring_market.
     """
     search_query = (await build_query(
         place, category, query, min_price=min_price, max_price=max_price, min_deposit=min_deposit,

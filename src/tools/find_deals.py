@@ -55,7 +55,7 @@ async def ring_find_deals(
     """Ads priced well below the median of the same search, without a budget: scored deals, bait and junk prices removed.
 
     Keeps ads `min_discount_pct` to 70% below the median; drops suspect prices and bait, notice or co-op titles.
-    Use a narrow query. `page` 2, 3... lists the next `limit` deals. Next: ring_post, ring_appraise.
+    Use a narrow query. `page` 2, 3... lists the next `limit` deals. Next: ring_post, ring_compare, ring_appraise (specs of goods are in their text).
     """
     search_query = (
         await build_query(

@@ -10,6 +10,19 @@ from ..services.core import AdId, main_price, slim
 from ..services.posts import get_post
 from ..services.result import ApiError
 
+# The descriptions of one comparison share this many characters: all of them whole when they fit, else cut evenly.
+_DESCRIPTION_BUDGET = 12_000
+
+
+def _descriptions(ads: list[dict[str, Any]]) -> dict[str, str]:
+    """The seller text of each ad, whole when the lot fits the budget, else every text cut to an even share."""
+    texts = {ad["id"]: (ad.get("description") or "").strip() for ad in ads}
+    texts = {ad_id: text for ad_id, text in texts.items() if text}
+    if sum(map(len, texts.values())) <= _DESCRIPTION_BUDGET:
+        return texts
+    share = _DESCRIPTION_BUDGET // len(texts)
+    return {ad_id: text if len(text) <= share else text[: share - 1].rstrip() + "…" for ad_id, text in texts.items()}
+
 
 def _cheaper(cheapest_price: int | None, price: int | None) -> int | None:
     """The percent this price is above the cheapest one."""
@@ -22,12 +35,17 @@ async def ring_compare(
 ) -> dict[str, Any]:
     """Side by side: the price of each ad and only the specs that differ (identical ones are listed once).
 
-    Gives `cheapest` and `cheapest_saves_pct`. Use for ads of one kind.
+    Gives `cheapest` and `cheapest_saves_pct`, and each seller's full text in `descriptions`: for electronics and
+    other goods the technical specs (CPU, RAM, size...) are written there, so compare them from that text. Use for
+    ads of one kind.
     """
     unique_ids = list(dict.fromkeys(ids))
     if len(unique_ids) < 2:
         raise ApiError("Give at least two different ids.")
-    ads = [result.unwrap() for result in await asyncio.gather(*(get_post(ad_id, max_images=0) for ad_id in unique_ids))]
+    ads = [
+        result.unwrap()
+        for result in await asyncio.gather(*(get_post(ad_id, max_images=0, full_text=True) for ad_id in unique_ids))
+    ]
     keys = list(dict.fromkeys(key for ad in ads for key in ad.get("specs", {})))
     diff, same = {}, {}
     for key in keys:
@@ -54,4 +72,12 @@ async def ring_compare(
         )
         for ad in ads
     ]
-    return slim({"cheapest": best["id"] if best else None, "ads": summary, "differences": diff, "shared_specs": same})
+    return slim(
+        {
+            "cheapest": best["id"] if best else None,
+            "ads": summary,
+            "differences": diff,
+            "shared_specs": same,
+            "descriptions": _descriptions(ads),
+        }
+    )

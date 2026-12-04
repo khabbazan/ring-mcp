@@ -57,7 +57,7 @@ async def ring_watch(
 
     Nothing runs by itself: call `check` on a schedule or when asked. `check` hands out the oldest new ads first, `limit`
     at a time, and the next check continues from there; more than 100 new ads (6 pages) between checks are lost.
-    File: `~/.ring-mcp/state.json` (RING_MCP_STATE).
+    File: `~/.ring-mcp/state.json` (RING_MCP_STATE). Next: ring_post, ring_compare.
     """
     state = store.load()
     watches = state["watches"]

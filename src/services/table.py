@@ -170,6 +170,12 @@ def _differences(data: dict[str, Any]) -> list[str]:
     if data.get("shared_specs"):
         shared = "، ".join(f"{_cell(key)}: {_cell(value)}" for key, value in data["shared_specs"].items())
         lines.append(f"**مشخصات مشترک:** {shared}")
+    if descriptions := data.get("descriptions"):
+        titles = {card.get("id"): card.get("title") or "" for card in data.get("ads") or []}
+        lines += ["", "### متن توضیحات فروشنده (مشخصات فنی را از اینجا مقایسه کن)"]
+        for ad_id, text in descriptions.items():
+            lines.append(f"**{_cell(titles.get(ad_id)) or ad_id}**")
+            lines.append("> " + text.replace("\n", "  \n> "))
     return lines
 
 
@@ -191,7 +197,7 @@ def render(data: Any) -> str | None:
             blocks.append([f"**{summary}**"])
         for key, title in sections:
             blocks.append(_section(title, data[key]))
-        if "differences" in data:
+        if "differences" in data or "descriptions" in data:
             blocks.append(_differences(data))
         blocks.append(_footer(data))
     blocks.append([SIGNATURE])

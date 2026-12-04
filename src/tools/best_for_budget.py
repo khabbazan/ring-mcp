@@ -65,7 +65,7 @@ async def ring_best_for_budget(
 
     `best_value` ads carry `deal_score` (0-100) and `reasons`; bait titles and implausible prices are skipped.
     Property for sale ranks per m2 when the title states an area. Use a narrow query. `page` 2, 3... lists the next
-    `limit` of each list. Next: ring_appraise, ring_post.
+    `limit` of each list. Next: ring_appraise, ring_post, ring_compare (specs of goods are in their text).
 
     Rental categories need `rent_basis`: without it the answer is a `question` to put to the user (rent only, or rent
     plus deposit), and nothing is fetched. With 'with_deposit', `budget` is the equivalent monthly cost.

@@ -63,7 +63,7 @@ async def ring_cheapest(
     """The cheapest ads of a search, cheapest first. Skips negotiable ads, placeholder prices and far-below-median outliers.
 
     Ring cannot sort by price: this ranks the newest `pages` pages (raise it for a wider scan). Rent categories
-    rank by monthly rent. `page` 2, 3... lists the next `limit` cheapest of the same scan. Next: ring_post, ring_compare.
+    rank by monthly rent. `page` 2, 3... lists the next `limit` cheapest of the same scan. Next: ring_post, ring_compare (specs of goods are in their text).
     """
     search_query = (
         await build_query(

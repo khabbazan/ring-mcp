@@ -27,7 +27,7 @@ async def ring_price_trend(
     """The median asking price of a search over the days you have checked it: records one point per day in a local file.
 
     Ring keeps no history: the trend starts with your first call. Returns the last 90 points with `change_pct`.
-    Use a narrow query.
+    Use a narrow query. Next: ring_market, ring_watch.
     """
     search_query = (await build_query(place, category, query, filters=filters)).unwrap()
     cards = ((await fetch_cards(search_query, pages=pages)).unwrap())["cards"]

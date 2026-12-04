@@ -57,7 +57,8 @@ async def ring_appraise(
     """Is an ad's price (or a price you have in mind) high or low compared with similar ads? Percentile, verdict, confidence.
 
     Give `id`, or `price` with search arguments. Compares asking prices of the newest ads of the same category;
-    year, mileage, area and condition are ignored: refine with `query` / `filters`.
+    year, mileage, area, condition and specs written in the seller's text (CPU, RAM...) are ignored: put them in
+    `query` / `filters`.
     """
     subject: dict[str, Any]
     if id:

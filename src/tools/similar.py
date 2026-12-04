@@ -17,7 +17,7 @@ async def ring_similar(
 ) -> dict[str, Any]:
     """Ads like one ad: same category and brand word, its province first, then all Iran. Newest first, the ad itself excluded.
 
-    Ring has no similar-ads endpoint, so this is a category + brand-text search: refine with ring_search + `query`.
+    Ring has no similar-ads endpoint, so this is a category + brand-text search: refine with ring_search + `query` (specs of goods, e.g. CPU, are not matched).
     Next: ring_compare, ring_appraise.
     """
     post = (await get_post(id, max_images=0)).unwrap()

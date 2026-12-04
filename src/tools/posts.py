@@ -17,7 +17,9 @@ async def ring_posts(
 ) -> dict[str, Any]:
     """Details of up to 10 ads in one call (compact: specs, one image, description cut at 300 characters).
 
-    An ad that cannot be read shows an `error` instead of failing the call.
+    For the full text, which holds the specs of electronics and other goods, use ring_post or ring_compare.
+
+    An ad that cannot be read shows an `error` instead of failing the call. Next: ring_compare.
     """
 
     async def one(ad_id: str) -> dict[str, Any]:

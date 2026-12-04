@@ -53,7 +53,7 @@ async def ring_export(
 ) -> dict[str, Any]:
     """The ads of a search as CSV or JSON lines text, ready to save to a spreadsheet or analyse.
 
-    Columns: id, title, price, deposit, rent, zone, published_at, photos, seller_type, info, url. Text in `data`.
+    Columns: id, title, price, deposit, rent, zone, published_at, photos, seller_type, info, url. Text in `data`. Specs of goods are not in it: ring_post / ring_compare.
     """
     search_query = (await build_query(
         place, category, query, min_price=min_price, max_price=max_price, min_deposit=min_deposit,
