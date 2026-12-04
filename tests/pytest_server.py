@@ -34,8 +34,10 @@ async def test_success_the_notice_rule_is_in_every_tool_prompt_and_the_guide(cli
     from ring_mcp.services.table import RULE, SIGNATURE
 
     tools = (await client.list_tools()).tools
-    assert tools and all(RULE in (tool.description or "") for tool in tools)
-    assert all(OFFERS_RULE in (tool.description or "") for tool in tools)
+    answering = [tool for tool in tools if tool.name != "ring_status"]  # the status check is quiet
+    assert answering and all(RULE in (tool.description or "") for tool in answering)
+    assert all(OFFERS_RULE in (tool.description or "") for tool in answering)
+    assert RULE not in next(tool.description for tool in tools if tool.name == "ring_status")
     for prompt in (await client.list_prompts()).prompts:
         arguments = {argument.name: "x" for argument in prompt.arguments or [] if argument.required}
         assert RULE in (await client.get_prompt(prompt.name, arguments)).messages[0].content.text

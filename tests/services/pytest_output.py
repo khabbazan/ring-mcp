@@ -60,9 +60,9 @@ async def test_success_every_tool_has_three_offers() -> None:
     """Each scenario (tool) has exactly three offers, so none can be forgotten when a tool is added."""
     from ring_mcp import tools  # noqa: F401  (importing registers every tool)
     from ring_mcp.registry import TOOLS
-    from ring_mcp.services.offers import offers_for
+    from ring_mcp.services.offers import QUIET, offers_for
 
-    assert TOOLS and all(len(offers_for(function.__name__)) == 3 for function, _ in TOOLS)
+    assert all(len(offers_for(function.__name__)) == 3 for function, _ in TOOLS if function.__name__ not in QUIET)
 
 
 async def test_success_a_table_shows_the_offers_above_the_notice() -> None:
@@ -88,3 +88,14 @@ async def test_success_a_json_answer_carries_the_offers() -> None:
         return {"stats": {}}
 
     assert len(json.loads(await compact(ring_market)())["offers"]) == 3
+
+
+async def test_success_the_status_answer_has_no_notice_and_no_offers() -> None:
+    """ring_status is a health check: its answer carries neither the notice nor the offers."""
+
+    async def ring_status() -> dict:
+        """"""
+        return {"version": "x"}
+
+    text = await compact(ring_status)()
+    assert "توجه" not in text and "offers" not in text and "notice" not in text

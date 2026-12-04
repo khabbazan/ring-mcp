@@ -4,6 +4,7 @@ Each answer of a tool ends with its three offers as bullet points; the server ru
 for word and ask which one the user wants. On a yes the agent calls the tool the offer describes.
 """
 
+QUIET = {"ring_status"}  # answers without offers or notice: the status check is only a health check
 OFFERS_TITLE = "**پیشنهادها (کدام را می‌خواهی؟):**"
 OFFERS_RULE = (
     "REQUIRED: every answer ends with 3 bullet-point offers (the `offers` field, or the bullets under the table). "
@@ -88,11 +89,6 @@ OFFERS: dict[str, tuple[str, str, str]] = {
         "قیمت امروز را هم به روند ثبت‌شده اضافه کنم.",
         "آمار بازار فعلی را به تفکیک محله نشان بدهم.",
         "همین روند را برای یک مدل یا دستهٔ دیگر هم ثبت کنم.",
-    ),
-    "ring_status": (
-        "یک جستجوی نمونه (مثلاً ارزان‌ترین آگهی‌ها در شهر تو) انجام بدهم.",
-        "فهرست شهرها و دسته‌ها را نشان بدهم تا جستجو را شروع کنیم.",
-        "جستجوهای ذخیره‌شده‌ات را فهرست کنم.",
     ),
     # One ad
     "ring_post": (

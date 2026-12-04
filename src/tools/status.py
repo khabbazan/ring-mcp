@@ -16,8 +16,8 @@ EXAMPLES = [
     "میانه‌ی قیمت پراید ۱۱۱ در کرج چقدر است؟",
 ]
 NEXT_STEP = (
-    "Tell the user in Persian that Ring works (version, latency), then offer these example requests "
-    "so they can ask right away."
+    "Tell the user in Persian that Ring works (version, latency), then show these example requests as three "
+    "bullet points, one per line and word for word, so they can ask right away. Add nothing after them."
 )
 
 

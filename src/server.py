@@ -8,7 +8,7 @@ from mcp.types import ToolAnnotations
 
 from . import __version__, prompts, resources, tools  # noqa: F401  (importing `tools` registers every tool)
 from .registry import LOCAL, TOOLS
-from .services.offers import OFFERS_RULE
+from .services.offers import OFFERS_RULE, QUIET
 from .services.output import compact
 from .services.table import RULE
 
@@ -17,13 +17,15 @@ INSTRUCTIONS = f"""\
 
 {OFFERS_RULE}
 
+Exception: ring_status answers carry neither the «توجه» line nor the offers.
+
 Unofficial, read-only access to Ring (ring.ir), Iran's free classifieds app. It cannot log in, post, chat, \
 favourite or reveal a seller's phone (contact the seller on ring.ir).
 
 Workflow: ids and codes first (ring_places, ring_categories, ring_suggest), then ring_search (ring_filters lists a \
 category's filter keys, ring_filter_options the allowed values). Ads: ring_post, ring_posts, ring_compare. Prices: \
 ring_cheapest, ring_best_for_budget, ring_find_deals, ring_market, ring_appraise, ring_similar. Monitoring: \
-ring_new_since, ring_watch and ring_price_trend (these two write only a local file). Also ring_export, ring_status (when it succeeds, say Ring is connected and offer the example requests it returns). \
+ring_new_since, ring_watch and ring_price_trend (these two write only a local file). Also ring_export, ring_status (when it succeeds, say Ring is connected and show the example requests it returns as three bullet points, one per line; this answer has no «توجه» line and no offers). \
 `place` accepts a city, 'استان <name>' for a province, or 'سراسر ایران'. A search argument without a description \
 (place, category, query, prices, filters, pages...) means the same as in ring_search.
 
@@ -56,7 +58,9 @@ for function, title in TOOLS:
     mcp.add_tool(
         compact(function),
         title=title,
-        description=f"{inspect.getdoc(function) or title}\n\n{RULE}\n{OFFERS_RULE}",
+        description=inspect.getdoc(function) or title
+        if function.__name__ in QUIET
+        else f"{inspect.getdoc(function) or title}\n\n{RULE}\n{OFFERS_RULE}",
         annotations=LOCAL_ONLY if function in LOCAL else READ_ONLY,
         structured_output=False,
     )
